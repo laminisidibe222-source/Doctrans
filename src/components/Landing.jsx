@@ -1,36 +1,49 @@
-import React, { useEffect, useRef, useState } from "react";
-import { 
-  ArrowRight, ShieldCheck, Zap, Layout, Lock, CheckCircle2, 
-  Globe, Users, Sparkles, FileText, Upload, Download, Play, Clock, Layers, Eye, Database,
-  Menu, X
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ShieldCheck,
+  Zap,
+  Lock,
+  CheckCircle2,
+  Globe,
+  Users,
+  Sparkles,
+  FileText,
+  Upload,
+  Download,
+  Play,
+  Clock,
+  Layers,
+  Eye,
+  Database,
+  Menu,
+  X,
+  Table2,
+  Languages,
+  BookMarked,
 } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { translations } from "../i18n";
-import "../doctrans.css";
+import { LANGUAGES } from "../lib/languages";
+import "../landing2.css";
 
-/* Rows of the "Why DocTrans is different" comparison.
-   Shared by the desktop table and the mobile card list so the two never
-   drift apart. Add an i18n key here and it appears in both. */
-const COMPARISON_ROWS = [
-  { key: "compRow1" },
-  { key: "compRow2" },
-  { key: "compRow3" },
-  { key: "compRow4" }
-];
+/* Lignes du comparatif : la table desktop et les cartes mobiles lisent la même
+   source, elles ne peuvent pas diverger. */
+const COMPARISON_ROWS = [{ key: "compRow1" }, { key: "compRow2" }, { key: "compRow3" }, { key: "compRow4" }];
+
+const FORMATS = ["PDF", "DOCX", "PPTX", "XLSX"];
 
 export default function Landing({ goApp, goPricingCheckout, goLogin, goSignup, locale, setLocale }) {
   const t = translations[locale] || translations["en"];
+  const L = t.landing;
   const [menuOpen, setMenuOpen] = useState(false);
   const navRef = useRef(null);
-
   const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
     if (!menuOpen) return;
-    // Lock body scroll while the mobile menu is open
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
     const onPointerDown = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) setMenuOpen(false);
     };
@@ -46,318 +59,534 @@ export default function Landing({ goApp, goPricingCheckout, goLogin, goSignup, l
     };
   }, [menuOpen]);
 
+  const NAV = [
+    { href: "#features", label: L.navFeatures },
+    { href: "#how-it-works", label: L.navHowItWorks },
+    { href: "#pricing", label: L.navPricing },
+    { href: "#faq", label: L.navFaq },
+  ];
+
+  /* Six fonctionnalités historiques + deux arguments déjà tenus ailleurs sur la
+     page (traitement par lots, suppression automatique) — aucun argument neuf. */
+  const FEATURES = [
+    { icon: Table2, title: L.featFormatTitle, desc: L.featFormatDesc, lead: true },
+    { icon: ShieldCheck, title: L.featPrivacyTitle, desc: L.featPrivacyDesc },
+    { icon: Zap, title: L.featSpeedTitle, desc: L.featSpeedDesc },
+    { icon: Globe, title: L.featLangTitle, desc: L.featLangDesc },
+    { icon: FileText, title: L.featFormatTypeTitle, desc: L.featFormatTypeDesc },
+    { icon: Layers, title: L.featBatchTitle, desc: L.featBatchDesc },
+    { icon: Users, title: L.featTeamTitle, desc: L.featTeamDesc },
+    { icon: BookMarked, title: L.featGlossaryTitle, desc: L.featGlossaryDesc },
+  ];
+
+  const STEPS = [
+    { icon: Upload, tag: L.step1Title, desc: L.step1Desc },
+    { icon: Sparkles, tag: L.step2Title, desc: L.step2Desc },
+    { icon: Download, tag: L.step3Title, desc: L.step3Desc },
+  ];
+
+  const PLANS = [
+    {
+      name: L.pricePlan1,
+      amount: "0",
+      desc: L.pricePlan1Desc,
+      feats: [L.pricePlan1Feat1, L.pricePlan1Feat2, L.pricePlan1Feat3],
+      action: () => goApp(),
+      label: L.priceGetStarted,
+      lead: false,
+      variant: "light",
+    },
+    {
+      name: L.pricePlan2,
+      amount: "3 000",
+      desc: L.pricePlan2Desc,
+      feats: [L.pricePlan2Feat1, L.pricePlan2Feat2, L.pricePlan2Feat3, L.pricePlan2Feat4],
+      action: () => goPricingCheckout("Pro", 3000),
+      label: `${L.priceUpgradeTo} ${L.pricePlan2}`,
+      lead: true,
+      variant: "primary",
+    },
+    {
+      name: L.pricePlan3,
+      amount: "7 500",
+      desc: L.pricePlan3Desc,
+      feats: [L.pricePlan3Feat1, L.pricePlan3Feat2, L.pricePlan3Feat3, L.pricePlan3Feat4],
+      action: () => goPricingCheckout("Équipe", 7500),
+      label: `${L.priceUpgradeTo} ${L.pricePlan3}`,
+      lead: false,
+      variant: "light",
+    },
+  ];
+
   return (
-    <div className="landing-page">
-      
-      {/* NAVBAR */}
-      <nav className="landing-navbar" ref={navRef}>
-        <div className="brand-logo" onClick={goApp} style={{ cursor: 'pointer' }}>
-          <div className="brand-icon">D</div>
-          <span className="brand-name">DocTrans</span>
-        </div>
-        
-        <div className="landing-nav-links">
-          <a href="#features">{t.landing.navFeatures}</a>
-          <a href="#how-it-works">{t.landing.navHowItWorks}</a>
-          <a href="#pricing">{t.landing.navPricing}</a>
-          <a href="#faq">{t.landing.navFaq}</a>
-        </div>
-        
-        <div className="landing-auth-buttons">
-          <LanguageSwitcher locale={locale} setLocale={setLocale} />
-          <button onClick={goLogin} className="btn-outline" style={{ marginLeft: '1rem' }}>{t.landing.login}</button>
-          <button onClick={goSignup} className="btn-primary">{t.landing.signup}</button>
-        </div>
-
-        <button
-          className="landing-menu-btn"
-          onClick={() => setMenuOpen(v => !v)}
-          aria-label={locale === 'fr' ? (menuOpen ? "Fermer le menu" : "Ouvrir le menu") : (menuOpen ? "Close menu" : "Open menu")}
-          aria-expanded={menuOpen}
-          aria-controls="landing-mobile-nav"
-        >
-          {menuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
-        <div className={`landing-mobile-nav ${menuOpen ? "open" : ""}`} id="landing-mobile-nav">
-          <a href="#features" onClick={closeMenu}>{t.landing.navFeatures}</a>
-          <a href="#how-it-works" onClick={closeMenu}>{t.landing.navHowItWorks}</a>
-          <a href="#pricing" onClick={closeMenu}>{t.landing.navPricing}</a>
-          <a href="#faq" onClick={closeMenu}>{t.landing.navFaq}</a>
-          <button onClick={() => { closeMenu(); goLogin(); }} className="btn-outline landing-mobile-nav-btn">{t.landing.login}</button>
-          <button onClick={() => { closeMenu(); goSignup(); }} className="btn-primary landing-mobile-nav-btn">{t.landing.signup}</button>
-        </div>
-      </nav>
-
-      {/* HERO */}
-      <header className="landing-hero">
-        <div className="hero-text">
-          <div className="hero-badge">
-            <Sparkles size={14} /> {t.landing.earlyAccess}
-          </div>
-          <h1>{t.landing.heroTitle}</h1>
-          <p>{t.landing.heroSubtitle}</p>
-          <div className="hero-actions">
-            <button onClick={goSignup} className="btn-primary btn-large">
-              {t.landing.getStartedFree} <ArrowRight size={18} />
+    <div className="dt2">
+      {/* ── Héros sombre, nav incluse ─────────────────────────────── */}
+      <header className="dt2-hero">
+        <div className="dt2-wrap" ref={navRef}>
+          <nav className="dt2-nav" aria-label={L.footerProduct}>
+            <button className="dt2-brand" onClick={goApp} aria-label="DocTrans">
+              <span className="dt2-brand-mark" aria-hidden="true">D</span>
+              DocTrans
             </button>
-            <button onClick={goApp} className="btn-outline btn-large">
-              <Play size={18} /> {t.landing.tryApp}
-            </button>
-          </div>
-          <p className="hero-subtext">{t.landing.noCard}</p>
-        </div>
-        
-        <div className="hero-visual">
-          <div className="visual-card">
-            <div className="visual-header">
-              <span className="dot red"></span><span className="dot yellow"></span><span className="dot green"></span>
+
+            <div className="dt2-nav-links">
+              {NAV.map((item) => (
+                <a key={item.href} href={item.href}>
+                  {item.label}
+                </a>
+              ))}
             </div>
-            <div className="visual-body">
-              <div className="visual-line long"></div>
-              <div className="visual-line short"></div>
-              <div className="visual-line medium"></div>
-              <div className="visual-stat">
-                <span>{locale === 'fr' ? 'Mise en page' : 'Layout'}</span> {locale === 'fr' ? 'Préservée' : 'Preserved'}
+
+            <div className="dt2-nav-actions">
+              <span className="dt2-lang-head">
+                <LanguageSwitcher locale={locale} setLocale={setLocale} />
+              </span>
+              <button className="dt2-nav-login" onClick={goLogin}>
+                {L.login}
+              </button>
+              <button className="dt2-btn dt2-btn--primary dt2-nav-cta" onClick={goSignup}>
+                {L.signup}
+              </button>
+              <button
+                className="dt2-burger"
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+                aria-expanded={menuOpen}
+                aria-controls="dt2-drawer"
+              >
+                {menuOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+            </div>
+
+            {menuOpen && (
+              <div className="dt2-drawer" id="dt2-drawer">
+                {NAV.map((item) => (
+                  <a key={item.href} href={item.href} onClick={closeMenu}>
+                    {item.label}
+                  </a>
+                ))}
+                <div className="dt2-drawer-lang">
+                  <LanguageSwitcher locale={locale} setLocale={setLocale} />
+                </div>
+                <button onClick={() => { closeMenu(); goLogin(); }}>{L.login}</button>
+                <button className="dt2-drawer-cta" onClick={() => { closeMenu(); goSignup(); }}>
+                  {L.signup}
+                </button>
+              </div>
+            )}
+          </nav>
+        </div>
+
+        <div className="dt2-hero-copy">
+          <span className="dt2-badge">
+            <span className="dt2-badge-dot" aria-hidden="true">
+              <Sparkles size={12} />
+            </span>
+            {L.heroBadge}
+          </span>
+
+          <h1>
+            {L.heroTitleLead}
+            <br />
+            <em>{L.heroTitleEm}</em>
+          </h1>
+
+          <p className="dt2-hero-sub">{L.heroSubtitle}</p>
+
+          <div className="dt2-hero-actions">
+            <button className="dt2-btn dt2-btn--primary" onClick={goSignup}>
+              {L.getStartedFree}
+              <span className="dt2-btn-chip" aria-hidden="true">
+                <ArrowRight size={14} />
+              </span>
+            </button>
+            <button className="dt2-btn dt2-btn--ghost" onClick={goApp}>
+              <Play size={15} /> {L.tryApp}
+            </button>
+          </div>
+          <p className="dt2-hero-note">{L.noCard}</p>
+        </div>
+
+        {/* Grappe de trois cartes : formats, aperçu réel, offre */}
+        <div className="dt2-cluster">
+          <section className="dt2-card dt2-card-facts" aria-label={L.cardFactsTitle}>
+            <span className="dt2-card-label">
+              <Languages size={12} /> {L.cardFactsTitle}
+            </span>
+            <p className="dt2-facts-title">{L.cardFactsLead}</p>
+            <div className="dt2-facts-count">
+              <b>{LANGUAGES.length}</b>
+              <span>{L.cardFactsLangs}</span>
+            </div>
+            <ul className="dt2-lang-list">
+              {LANGUAGES.slice(0, 8).map((lang) => (
+                <li key={lang.code}>{locale === "fr" ? lang.fr : lang.en}</li>
+              ))}
+              <li className="dt2-lang-more">
+                +{LANGUAGES.length - 8} {L.cardFactsMore}
+              </li>
+            </ul>
+
+            <div className="dt2-chips">
+              {FORMATS.map((f) => (
+                <span className="dt2-chip" data-on={f === "DOCX" || f === "PDF"} key={f}>
+                  {f}
+                </span>
+              ))}
+            </div>
+          </section>
+
+          <section className="dt2-card dt2-card-preview" aria-label={L.cardPreviewTitle}>
+            <div className="dt2-preview-head">
+              <span className="dt2-preview-title">
+                <Table2 size={13} /> {L.cardPreviewTitle}
+              </span>
+              <span className="dt2-preview-file">
+                <FileText size={11} /> {L.cardPreviewFile}
+              </span>
+            </div>
+
+            <div className="dt2-paper" aria-hidden="true">
+              <div className="dt2-paper-langs">
+                <span>{L.cardPreviewSource}</span>
+                <ArrowRight size={12} />
+                <span>{L.cardPreviewTarget}</span>
+              </div>
+
+              <div className="dt2-paper-cols">
+                <div className="dt2-paper-col">
+                  <p className="dt2-paper-h">Conditions de paiement</p>
+                  <p className="dt2-paper-p">
+                    Le prestataire facture au plus tard le 5 de chaque mois, à réception du bon de commande signé.
+                  </p>
+                </div>
+                <div className="dt2-paper-col" data-target="true">
+                  <p className="dt2-paper-h">Payment terms</p>
+                  <p className="dt2-paper-p">
+                    The provider invoices no later than the 5th of each month, upon receipt of the signed purchase order.
+                  </p>
+                </div>
+              </div>
+
+              <table className="dt2-paper-table">
+                <thead>
+                  <tr>
+                    <th>Article</th>
+                    <th>Qté</th>
+                    <th>Montant</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Prestation</td>
+                    <td>1</td>
+                    <td>450 000 XOF</td>
+                  </tr>
+                  <tr>
+                    <td>Livraison</td>
+                    <td>1</td>
+                    <td>25 000 XOF</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div className="dt2-paper-foot">
+                <span>{L.cardPreviewFileMeta}</span>
+                <span className="dt2-keep">
+                  <CheckCircle2 size={12} /> {L.cardPreviewKept}
+                </span>
               </div>
             </div>
-          </div>
+          </section>
+
+          <section className="dt2-card dt2-card-offer" aria-label={L.cardOfferPill}>
+            <div className="dt2-offer-top">
+              <span className="dt2-offer-pill">
+                <Sparkles size={12} /> {L.cardOfferPill}
+              </span>
+            </div>
+            <p className="dt2-offer-price">
+              3 000 XOF <span>/ {locale === "fr" ? "mois" : "mo"}</span>
+            </p>
+            <ul className="dt2-offer-list">
+              {[L.pricePlan2Feat1, L.pricePlan2Feat2, L.pricePlan2Feat3, L.pricePlan2Feat4].map((f) => (
+                <li key={f}>
+                  <CheckCircle2 size={13} /> {f}
+                </li>
+              ))}
+            </ul>
+            <button className="dt2-offer-cta" onClick={() => goPricingCheckout("Pro", 3000)}>
+              {L.cardOfferCta}
+              <i aria-hidden="true">
+                <ArrowRight size={14} />
+              </i>
+            </button>
+          </section>
         </div>
       </header>
 
-      {/* SOCIAL PROOF */}
-      <section className="landing-proof">
-        <p className="proof-title">{t.landing.socialProofTitle}</p>
-        <div className="proof-logos">
-          <span>Google Drive</span><span>Dropbox</span><span>OneDrive</span><span>Notion</span><span>Slack</span>
-        </div>
-      </section>
-
-      {/* PROBLEM / SOLUTION */}
-      <section className="landing-problem">
-        <div className="problem-grid">
-          <div className="problem-card problem">
-            <h3>{t.landing.problemTitle}</h3>
-            <p>{t.landing.problemDesc}</p>
-          </div>
-          <div className="problem-card solution">
-            <h3>{t.landing.solutionTitle}</h3>
-            <p>{t.landing.solutionDesc}</p>
+      {/* ── Bandeau de compatibilité ──────────────────────────────── */}
+      <div className="dt2-strip">
+        <div className="dt2-strip-inner">
+          <p>{L.socialProofTitle}</p>
+          <div className="dt2-strip-logos">
+            <span>Google Drive</span>
+            <span>Dropbox</span>
+            <span>OneDrive</span>
+            <span>Notion</span>
+            <span>Slack</span>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* FEATURES */}
-      <section id="features" className="landing-features">
-        <div className="section-header">
-          <h2>{t.landing.featuresTitle}</h2>
-          <p>{t.landing.featuresSub}</p>
-        </div>
-        
-        <div className="features-grid">
-          <div className="feature-card"><Layout className="feature-icon" /><h3>{t.landing.featFormatTitle}</h3><p>{t.landing.featFormatDesc}</p></div>
-          <div className="feature-card"><ShieldCheck className="feature-icon" /><h3>{t.landing.featPrivacyTitle}</h3><p>{t.landing.featPrivacyDesc}</p></div>
-          <div className="feature-card"><Zap className="feature-icon" /><h3>{t.landing.featSpeedTitle}</h3><p>{t.landing.featSpeedDesc}</p></div>
-          <div className="feature-card"><Globe className="feature-icon" /><h3>{t.landing.featLangTitle}</h3><p>{t.landing.featLangDesc}</p></div>
-          <div className="feature-card"><FileText className="feature-icon" /><h3>{t.landing.featFormatTypeTitle}</h3><p>{t.landing.featFormatTypeDesc}</p></div>
-          <div className="feature-card"><Users className="feature-icon" /><h3>{t.landing.featTeamTitle}</h3><p>{t.landing.featTeamDesc}</p></div>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section id="how-it-works" className="landing-steps">
-        <div className="section-header">
-          <h2>{t.landing.howTitle}</h2>
-          <p>{t.landing.howSub}</p>
-        </div>
-        <div className="steps-container">
-          <div className="step"><div className="step-icon-wrapper"><Upload className="step-icon" /></div><h4>{t.landing.step1Title}</h4><p>{t.landing.step1Desc}</p></div>
-          <div className="step-connector"></div>
-          <div className="step"><div className="step-icon-wrapper"><Layers className="step-icon" /></div><h4>{t.landing.step2Title}</h4><p>{t.landing.step2Desc}</p></div>
-          <div className="step-connector"></div>
-          <div className="step"><div className="step-icon-wrapper"><Download className="step-icon" /></div><h4>{t.landing.step3Title}</h4><p>{t.landing.step3Desc}</p></div>
-        </div>
-      </section>
-
-      {/* TRUST */}
-      <section className="landing-trust">
-        <div className="trust-content">
-          <h2>{t.landing.trustTitle}</h2>
-          <p>{t.landing.trustSub}</p>
-          <div className="trust-badges">
-            <div className="badge"><Lock className="badge-icon" /><span>{t.landing.trustBadge1}</span></div>
-            <div className="badge"><Eye className="badge-icon" /><span>{t.landing.trustBadge2}</span></div>
-            <div className="badge"><Database className="badge-icon" /><span>{t.landing.trustBadge3}</span></div>
-            <div className="badge"><Clock className="badge-icon" /><span>{t.landing.trustBadge4}</span></div>
+      {/* ── Problème / solution ───────────────────────────────────── */}
+      <section className="dt2-section dt2-section--tight">
+        <div className="dt2-wrap">
+          <div className="dt2-split">
+            <div className="dt2-panel">
+              <span className="dt2-panel-tag">
+                <X size={12} /> {L.problemTag}
+              </span>
+              <h3>{L.problemTitle}</h3>
+              <p>{L.problemDesc}</p>
+            </div>
+            <div className="dt2-panel dt2-panel--dark">
+              <span className="dt2-panel-tag">
+                <CheckCircle2 size={12} /> {L.solutionTag}
+              </span>
+              <h3>{L.solutionTitle}</h3>
+              <p>{L.solutionDesc}</p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* COMPARISON */}
-      <section className="landing-comparison">
-        <div className="section-header">
-          <h2>{t.landing.compTitle}</h2>
-          <p>{t.landing.compSub}</p>
-        </div>
+      {/* ── Fonctionnalités 4 × 2 ─────────────────────────────────── */}
+      <section id="features" className="dt2-section">
+        <div className="dt2-wrap">
+          <div className="dt2-head">
+            <span className="dt2-kicker">{L.kickerFeatures}</span>
+            <h2 className="dt2-h2">{L.featuresTitle}</h2>
+            <p className="dt2-sub">{L.featuresSub}</p>
+          </div>
 
-        {/* Desktop: the classic 3-column table */}
-        <div className="comparison-scroll-shell">
-          <div className="comparison-table-wrapper">
-            <table className="comparison-table">
-              <thead>
-                <tr><th>{t.landing.compFeature}</th><th>{t.landing.compDocTrans}</th><th>{t.landing.compTraditional}</th></tr>
-              </thead>
-              <tbody>
-                {COMPARISON_ROWS.map((row) => (
-                  <tr key={row.key}>
-                    <td>{t.landing[row.key]}</td>
-                    <td><CheckCircle2 className="text-green" size={20} /></td>
-                    <td><span className="text-red">✕</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="dt2-feats">
+            {FEATURES.map(({ icon: Icon, title, desc, lead }) => (
+              <article className={`dt2-feat${lead ? " dt2-feat--lead" : ""}`} key={title}>
+                <span className="dt2-feat-icon" aria-hidden="true">
+                  <Icon size={17} />
+                </span>
+                <h3>{title}</h3>
+                <p>{desc}</p>
+                {lead && (
+                  <a className="dt2-feat-link" href="#how-it-works">
+                    {L.featMore} <ArrowRight size={13} />
+                  </a>
+                )}
+              </article>
+            ))}
           </div>
         </div>
+      </section>
 
-        {/* Mobile: the same data as stacked cards, so nothing needs swiping */}
-        <ul className="comparison-cards">
-          {COMPARISON_ROWS.map((row) => (
-            <li className="comparison-card" key={row.key}>
-              <p className="comparison-card-title">{t.landing[row.key]}</p>
-              <div className="comparison-card-opts">
-                <div className="comparison-opt is-yes">
-                  <CheckCircle2 size={16} />
-                  <span className="comparison-opt-label">{t.landing.compDocTrans}</span>
-                  <span className="comparison-opt-yes">✓</span>
+      {/* ── Comment ça marche ─────────────────────────────────────── */}
+      <section id="how-it-works" className="dt2-section dt2-section--tight">
+        <div className="dt2-wrap">
+          <div className="dt2-head">
+            <span className="dt2-kicker">{L.kickerSteps}</span>
+            <h2 className="dt2-h2">{L.howTitle}</h2>
+            <p className="dt2-sub">{L.howSub}</p>
+          </div>
+
+          <div className="dt2-steps">
+            {STEPS.map(({ icon: Icon, tag, desc }, i) => (
+              <article className="dt2-step" key={tag}>
+                <span className="dt2-step-num" aria-hidden="true">{i + 1}</span>
+                <h4>
+                  <Icon size={14} style={{ verticalAlign: "-2px", marginRight: 6 }} />
+                  {tag}
+                </h4>
+                <p>{desc}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Confiance ─────────────────────────────────────────────── */}
+      <section className="dt2-section dt2-section--tight">
+        <div className="dt2-wrap">
+          <div className="dt2-trust">
+            <span className="dt2-kicker" style={{ background: "rgba(255,255,255,.08)", borderColor: "rgba(255,255,255,.18)", color: "#c8f24a" }}>
+              {L.kickerTrust}
+            </span>
+            <h2 style={{ marginTop: 14 }}>{L.trustTitle}</h2>
+            <p>{L.trustSub}</p>
+            <div className="dt2-trust-grid">
+              {[
+                { icon: Lock, label: L.trustBadge1 },
+                { icon: Eye, label: L.trustBadge2 },
+                { icon: Database, label: L.trustBadge3 },
+                { icon: Clock, label: L.trustBadge4 },
+              ].map(({ icon: Icon, label }) => (
+                <div className="dt2-trust-badge" key={label}>
+                  <Icon size={15} /> {label}
                 </div>
-                <div className="comparison-opt is-no">
-                  <span className="comparison-opt-x">✕</span>
-                  <span className="comparison-opt-label">{t.landing.compTraditional}</span>
-                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Comparaison ───────────────────────────────────────────── */}
+      <section className="dt2-section dt2-section--tight">
+        <div className="dt2-wrap">
+          <div className="dt2-head">
+            <span className="dt2-kicker">{L.kickerCompare}</span>
+            <h2 className="dt2-h2">{L.compTitle}</h2>
+            <p className="dt2-sub">{L.compSub}</p>
+          </div>
+
+          <div className="dt2-compare-card">
+            <div className="dt2-compare-head">
+              <span>{L.compFeature}</span>
+              <span>{L.compDocTrans}</span>
+              <span>{L.compTraditional}</span>
+            </div>
+            {COMPARISON_ROWS.map((row) => (
+              <div className="dt2-compare-line" key={row.key}>
+                <span>{L[row.key]}</span>
+                <span className="yes" aria-label={L.compDocTrans}>
+                  <CheckCircle2 size={15} />
+                </span>
+                <span className="no" aria-label={L.compTraditional}>
+                  <X size={15} />
+                </span>
               </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* PRICING (UPDATED WITH NEW LIMITS) */}
-      <section id="pricing" className="landing-pricing">
-        <div className="section-header">
-          <h2>{t.landing.priceTitle}</h2>
-          <p>{t.landing.priceSub}</p>
-        </div>
-        <div className="pricing-cards">
-          
-          {/* Free Plan */}
-          <div className="pricing-card">
-            <h3>{t.landing.pricePlan1}</h3>
-            <div className="price">0 XOF<span>/{locale === 'fr' ? 'mois' : 'mo'}</span></div>
-            <p className="pricing-desc">{t.landing.pricePlan1Desc}</p>
-            <ul>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan1Feat1}</li>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan1Feat2}</li>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan1Feat3}</li>
-            </ul>
-            <button onClick={goApp} className="btn-outline w-full">{t.landing.priceGetStarted}</button>
-          </div>
-
-          {/* Pro Plan */}
-          <div className="pricing-card popular">
-            <div className="popular-badge">{t.landing.popular}</div>
-            <h3>{t.landing.pricePlan2}</h3>
-            <div className="price">3 000 XOF<span>/{locale === 'fr' ? 'mois' : 'mo'}</span></div>
-            <p className="pricing-desc">{t.landing.pricePlan2Desc}</p>
-            <ul>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan2Feat1}</li>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan2Feat2}</li>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan2Feat3}</li>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan2Feat4}</li>
-            </ul>
-            <button onClick={() => goPricingCheckout("Pro", 3000)} className="btn-primary w-full">
-              {t.landing.priceUpgradeTo} {t.landing.pricePlan2}
-            </button>
-          </div>
-
-          {/* Team Plan */}
-          <div className="pricing-card">
-            <h3>{t.landing.pricePlan3}</h3>
-            <div className="price">7 500 XOF<span>/{locale === 'fr' ? 'mois' : 'mo'}</span></div>
-            <p className="pricing-desc">{t.landing.pricePlan3Desc}</p>
-            <ul>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan3Feat1}</li>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan3Feat2}</li>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan3Feat3}</li>
-              <li><CheckCircle2 size={16} /> {t.landing.pricePlan3Feat4}</li>
-            </ul>
-            <button onClick={() => goPricingCheckout("Équipe", 7500)} className="btn-outline w-full">
-              {t.landing.priceUpgradeTo} {t.landing.pricePlan3}
-            </button>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="landing-faq">
-        <div className="section-header">
-          <h2>{t.landing.faqTitle}</h2>
-          <p>{t.landing.faqSub}</p>
-        </div>
-        <div className="faq-list">
-          <details className="faq-item"><summary>{t.landing.faqQ1}</summary><p>{t.landing.faqA1}</p></details>
-          <details className="faq-item"><summary>{t.landing.faqQ2}</summary><p>{t.landing.faqA2}</p></details>
-          <details className="faq-item"><summary>{t.landing.faqQ3}</summary><p>{t.landing.faqA3}</p></details>
-          <details className="faq-item"><summary>{t.landing.faqQ4}</summary><p>{t.landing.faqA4}</p></details>
+      {/* ── Tarifs ────────────────────────────────────────────────── */}
+      <section id="pricing" className="dt2-section">
+        <div className="dt2-wrap">
+          <div className="dt2-head">
+            <span className="dt2-kicker">{L.kickerPricing}</span>
+            <h2 className="dt2-h2">{L.priceTitle}</h2>
+            <p className="dt2-sub">{L.priceSub}</p>
+          </div>
+
+          <div className="dt2-prices">
+            {PLANS.map((plan) => (
+              <article className={`dt2-price${plan.lead ? " dt2-price--lead" : ""}`} key={plan.name}>
+                {plan.lead && <span className="dt2-price-flag">{L.popular}</span>}
+                <h3>{plan.name}</h3>
+                <p className="dt2-price-amount">
+                  {plan.amount} XOF <span>/ {locale === "fr" ? "mois" : "mo"}</span>
+                </p>
+                <p>{plan.desc}</p>
+                <ul>
+                  {plan.feats.map((f) => (
+                    <li key={f}>
+                      <CheckCircle2 size={14} /> {f}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  className={`dt2-btn dt2-btn--block ${plan.lead ? "dt2-btn--primary" : "dt2-btn--light"}`}
+                  onClick={plan.action}
+                >
+                  {plan.label}
+                </button>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* FINAL CTA */}
-      <section className="landing-final-cta-wrapper">
-        <div className="landing-final-cta">
-          <div className="cta-glow cta-glow-1"></div>
-          <div className="cta-glow cta-glow-2"></div>
-          <div className="cta-content">
-            <h2>{t.landing.ctaTitle}</h2>
-            <p>{t.landing.ctaSub}</p>
-            <div className="cta-actions">
-              <button onClick={goSignup} className="btn-cta">
-                {t.landing.ctaBtn} <ArrowRight size={18} />
+      {/* ── FAQ ───────────────────────────────────────────────────── */}
+      <section id="faq" className="dt2-section dt2-section--tight">
+        <div className="dt2-wrap">
+          <div className="dt2-head">
+            <span className="dt2-kicker">{L.kickerFaq}</span>
+            <h2 className="dt2-h2">{L.faqTitle}</h2>
+            <p className="dt2-sub">{L.faqSub}</p>
+          </div>
+
+          <div className="dt2-faq">
+            {[
+              [L.faqQ1, L.faqA1],
+              [L.faqQ2, L.faqA2],
+              [L.faqQ3, L.faqA3],
+              [L.faqQ4, L.faqA4],
+            ].map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA final ─────────────────────────────────────────────── */}
+      <section className="dt2-section dt2-section--tight">
+        <div className="dt2-wrap">
+          <div className="dt2-final">
+            <h2>{L.ctaTitle}</h2>
+            <p>{L.ctaSub}</p>
+            <div className="dt2-hero-actions">
+              <button className="dt2-btn dt2-btn--primary" onClick={goSignup}>
+                {L.ctaBtn}
+                <span className="dt2-btn-chip" aria-hidden="true">
+                  <ArrowRight size={14} />
+                </span>
               </button>
             </div>
-            <span className="cta-subtext">{t.landing.noCard}</span>
           </div>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="landing-footer">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <div className="landing-logo"><span className="logo-dot">●</span> DocTrans</div>
-            <p>{t.landing.footerDesc}</p>
+      {/* ── Pied de page ──────────────────────────────────────────── */}
+      <footer className="dt2-footer">
+        <div className="dt2-wrap">
+          <div className="dt2-footer-grid">
+            <div className="dt2-footer-brand">
+              <button className="dt2-brand" onClick={goApp} style={{ color: "#080d1c" }}>
+                <span className="dt2-brand-mark" aria-hidden="true">D</span>
+                DocTrans
+              </button>
+              <p>{L.footerDesc}</p>
+            </div>
+
+            <div className="dt2-footer-col">
+              <h4>{L.footerProduct}</h4>
+              <a href="#features">{L.navFeatures}</a>
+              <a href="#pricing">{L.navPricing}</a>
+              <a href="#how-it-works">{L.navHowItWorks}</a>
+            </div>
+
+            <div className="dt2-footer-col">
+              <h4>{L.footerCompany}</h4>
+              <a href="#faq">{L.navFaq}</a>
+              <button onClick={goLogin}>{L.login}</button>
+              <button onClick={goSignup}>{L.signup}</button>
+            </div>
+
+            <div className="dt2-footer-col">
+              <h4>{L.footerLegal}</h4>
+              <a href="#">{L.footerPrivacy}</a>
+              <a href="#">{L.footerTerms}</a>
+            </div>
           </div>
-          <div className="footer-links-col">
-            <h4>{t.landing.footerProduct}</h4>
-            <a href="#features">{t.landing.navFeatures}</a>
-            <a href="#pricing">{t.landing.navPricing}</a>
-            <a href="#how-it-works">{t.landing.navHowItWorks}</a>
+
+          <div className="dt2-footer-bottom">
+            <p>© {new Date().getFullYear()} DocTrans. {L.rights}</p>
+            <p>{L.footerTagline}</p>
           </div>
-          <div className="footer-links-col">
-            <h4>{t.landing.footerCompany}</h4>
-            <a href="#faq">{t.landing.navFaq}</a>
-            <span onClick={goLogin} style={{ cursor: 'pointer' }}>{t.landing.login}</span>
-            <span onClick={goSignup} style={{ cursor: 'pointer' }}>{t.landing.signup}</span>
-          </div>
-          <div className="footer-links-col">
-            <h4>{t.landing.footerLegal}</h4>
-            <a href="#">{t.landing.footerPrivacy}</a>
-            <a href="#">{t.landing.footerTerms}</a>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} DocTrans. {t.landing.rights}</p>
         </div>
       </footer>
-
     </div>
   );
 }
