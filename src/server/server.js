@@ -266,7 +266,7 @@ app.post('/api/saspay/create-checkout', async (req, res) => {
       description: `DocTrans ${plan} Subscription`,
       customer_email: email,
       customer_name: customerName,
-      return_url: `https://doc-trans-frontend.vercel.app/?checkout=success`,
+      return_url: `https://doctrans-app.vercel.app/?checkout=success`,
       metadata: { plan: plan, email: email }
     };
 
