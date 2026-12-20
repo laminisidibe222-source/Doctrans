@@ -31,3 +31,6 @@ src/server/.env
 *.sw?
 .vercel
 .env*
+
+# Dossier de travail QA local
+_qa/
