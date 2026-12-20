@@ -3,7 +3,7 @@
 Traduction de documents **sans casser la mise en page** : dépôt d'un PDF / DOCX / PPTX, choix
 des langues, traduction DeepL côté serveur, historique des documents et suivi du forfait.
 
-- Front : **React 19 + Vite 8** (`src/`), déployé sur Vercel → <https://doctrans-app.vercel.app> (projet Vercel : `doctrans`)
+- Front : **React 19 + Vite 8** (`src/`), déployé sur Vercel → <https://doc-trans-app.vercel.app> (projet Vercel : `doctrans`, alias `doctrans-app.vercel.app`)
 - API rapide : **fonctions serverless Vercel** (`api/`) branchées sur **Neon Postgres**
 - Traduction & paiement : backend **Express sur Render** (`src/server/`) — DeepL + SasPay
 
