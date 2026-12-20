@@ -23,9 +23,10 @@ import {
   BookMarked,
 } from "lucide-react";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { GreetingArt } from "./Illustrations";
 import { translations } from "../i18n";
 import { LANGUAGES } from "../lib/languages";
-import "../landing2.css";
+import "../site.css";
 
 /* Lignes du comparatif : la table desktop et les cartes mobiles lisent la même
    source, elles ne peuvent pas diverger. */
@@ -120,9 +121,8 @@ export default function Landing({ goApp, goPricingCheckout, goLogin, goSignup, l
 
   return (
     <div className="dt2">
-      {/* ── Héros sombre, nav incluse ─────────────────────────────── */}
-      <header className="dt2-hero">
-        <div className="dt2-wrap" ref={navRef}>
+      {/* ── Barre de navigation flottante ─────────────────────────── */}
+      <div className="dt2-nav-wrap" ref={navRef}>
           <nav className="dt2-nav" aria-label={L.footerProduct}>
             <button className="dt2-brand" onClick={goApp} aria-label="DocTrans">
               <span className="dt2-brand-mark" aria-hidden="true">D</span>
@@ -175,9 +175,12 @@ export default function Landing({ goApp, goPricingCheckout, goLogin, goSignup, l
               </div>
             )}
           </nav>
-        </div>
+      </div>
 
-        <div className="dt2-hero-copy">
+      {/* ── Héros : grande carte blanche ──────────────────────────── */}
+      <header className="dt2-hero">
+        <div className="dt2-hero-board">
+          <div className="dt2-hero-copy">
           <span className="dt2-badge">
             <span className="dt2-badge-dot" aria-hidden="true">
               <Sparkles size={12} />
@@ -205,6 +208,11 @@ export default function Landing({ goApp, goPricingCheckout, goLogin, goSignup, l
             </button>
           </div>
           <p className="dt2-hero-note">{L.noCard}</p>
+          </div>
+
+          <div className="dt2-hero-art" aria-hidden="true">
+            <GreetingArt />
+          </div>
         </div>
 
         {/* Grappe de trois cartes : formats, aperçu réel, offre */}
@@ -417,9 +425,7 @@ export default function Landing({ goApp, goPricingCheckout, goLogin, goSignup, l
       <section className="dt2-section dt2-section--tight">
         <div className="dt2-wrap">
           <div className="dt2-trust">
-            <span className="dt2-kicker" style={{ background: "rgba(255,255,255,.08)", borderColor: "rgba(255,255,255,.18)", color: "#c8f24a" }}>
-              {L.kickerTrust}
-            </span>
+            <span className="dt2-kicker">{L.kickerTrust}</span>
             <h2 style={{ marginTop: 14 }}>{L.trustTitle}</h2>
             <p>{L.trustSub}</p>
             <div className="dt2-trust-grid">
@@ -553,7 +559,7 @@ export default function Landing({ goApp, goPricingCheckout, goLogin, goSignup, l
         <div className="dt2-wrap">
           <div className="dt2-footer-grid">
             <div className="dt2-footer-brand">
-              <button className="dt2-brand" onClick={goApp} style={{ color: "#080d1c" }}>
+              <button className="dt2-brand" onClick={goApp}>
                 <span className="dt2-brand-mark" aria-hidden="true">D</span>
                 DocTrans
               </button>

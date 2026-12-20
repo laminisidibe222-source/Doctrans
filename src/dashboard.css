@@ -48,23 +48,25 @@ body.app-mode #root {
   box-sizing: border-box;
 }
 
-.dt-shell h1,
-.dt-shell h2,
-.dt-shell h3 {
+:where(.dt-shell) :where(h1, h2, h3) {
   margin: 0;
   font-family: inherit;
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.025em;
-  color: inherit;
-  font-size: inherit;
 }
 
-.dt-shell p {
+/* (0,1,0) : bat les règles globales h1/h2 d'index.css, sans écraser les classes. */
+.dt-shell :where(h1, h2, h3) {
+  color: inherit;
+  font-size: 1rem;
+}
+
+:where(.dt-shell) p {
   margin: 0;
 }
 
-.dt-shell ul {
+:where(.dt-shell) ul {
   margin: 0;
   padding: 0;
   list-style: none;

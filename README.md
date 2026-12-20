@@ -82,6 +82,24 @@ Styles : `src/dashboard.css` (préfixes `.dt-*`), chargé uniquement avec `AppVi
 
 ---
 
+## Landing & pages d'authentification
+
+Même langage noir & blanc que le tableau de bord (`src/site.css`, préfixes `.dt2` pour la landing et
+`.au` pour l'auth) :
+
+- **Landing** : barre de navigation flottante en pilule noire (liens, FR/EN, connexion, inscription,
+  menu mobile en tiroir), grande **carte blanche** pour le héros avec illustration en trait
+  (`GreetingArt`), puis trois cartes (formats en gris clair, aperçu de document blanc, offre Pro noire),
+  bandeau outils, panneaux problème/solution, 8 fonctionnalités (la première en noir), 3 étapes,
+  panneau sécurité noir, comparatif, 3 tarifs (Pro en noir), FAQ, CTA final noir et pied de page noir.
+- **Connexion / inscription** : carte blanche sur fond gris, formulaire à gauche (pilule « Retour »,
+  champs gris à icônes, bascule du mot de passe, bouton noir, notice d'erreur inline au lieu d'un
+  `alert`) et **panneau noir** à droite (monogramme `D.`, accroche, badges de formats couleur).
+  Textes FR/EN issus de `i18n.js` (les pages suivent désormais la langue choisie), sélecteur FR/EN
+  en haut à droite. L'ancien `landing2.css` n'est plus importé.
+
+---
+
 ## Lancer en local
 
 ```bash
@@ -107,7 +125,7 @@ src/
     Illustrations.jsx    illustrations SVG trait noir & blanc
     Landing.jsx / Login.jsx / Signup.jsx / Checkout.jsx / LanguageSwitcher.jsx
   dashboard.css          styles de l'application (préfixe dt-)
-  landing2.css           styles de la landing (dt2-)
+  site.css               styles de la landing (dt2-) et de l'authentification (au-)
   doctrans.css           styles historiques (auth, anciens blocs)
   server/                backend Express de Render (DeepL, SasPay, Neon)
 ```
