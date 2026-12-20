@@ -1,0 +1,1836 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   DocTrans — tableau de bord « noir & blanc »
+   Référence : carte blanche flottante sur fond gris, rail noir arrondi,
+   cartes gris clair, typographie extra-grasse, accents couleur uniquement
+   sur les badges de fichiers et la pastille de notification.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+body.app-mode {
+  background: #ededef;
+}
+
+body.app-mode #root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+
+.dt-shell {
+  --dt-bg: #ededef;
+  --dt-panel: #ffffff;
+  --dt-soft: #f1f1f3;
+  --dt-soft-2: #e8e8ec;
+  --dt-ink: #0b0b0c;
+  --dt-line: #e4e4e8;
+  --dt-muted: #8a8a92;
+  --dt-red: #f0353d;
+
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(14px, 1.6vw, 26px);
+  min-height: 100vh;
+  padding: clamp(14px, 2vw, 28px);
+  background: var(--dt-bg);
+  color: var(--dt-ink);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dt-shell *,
+.dt-shell *::before,
+.dt-shell *::after {
+  box-sizing: border-box;
+}
+
+.dt-shell h1,
+.dt-shell h2,
+.dt-shell h3 {
+  margin: 0;
+  font-family: inherit;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: inherit;
+  font-size: inherit;
+}
+
+.dt-shell p {
+  margin: 0;
+}
+
+.dt-shell ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dt-shell button,
+.dt-shell input,
+.dt-shell select {
+  font-family: inherit;
+}
+
+.dt-shell :focus-visible {
+  outline: 2px solid var(--dt-ink);
+  outline-offset: 2px;
+}
+
+/* ── Chargeur minimal (chunk lazy) ─────────────────────────────────────── */
+
+.dt-boot {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #ededef;
+  color: #8a8a92;
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+}
+
+/* ── Rail noir flottant ────────────────────────────────────────────────── */
+
+.dt-rail {
+  position: sticky;
+  top: clamp(14px, 2vw, 28px);
+  z-index: 30;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(78px, 6.4vw, 98px);
+  height: calc(100vh - 2 * clamp(14px, 2vw, 28px));
+  min-height: 520px;
+  max-height: 980px;
+  padding: 20px 0 22px;
+  border-radius: 44px;
+  background: var(--dt-ink);
+  color: #fff;
+  box-shadow: 0 26px 60px -26px rgba(0, 0, 0, 0.6);
+}
+
+.dt-rail__logo {
+  border: 0;
+  background: none;
+  padding: 6px 10px;
+  color: #fff;
+  font-size: 1.95rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dt-rail__nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2vh, 20px);
+  margin: auto 0;
+}
+
+.dt-rail__btn {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dt-rail__btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.dt-rail__btn.is-active {
+  background: #fff;
+  color: var(--dt-ink);
+}
+
+.dt-rail__out {
+  margin-top: 4px;
+}
+
+/* ── Carte blanche ─────────────────────────────────────────────────────── */
+
+.dt-board {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(100vh - 2 * clamp(14px, 2vw, 28px));
+  padding: clamp(18px, 2.4vw, 34px);
+  border-radius: clamp(24px, 2.4vw, 38px);
+  background: var(--dt-panel);
+  box-shadow: 0 34px 90px -48px rgba(15, 15, 22, 0.35);
+}
+
+/* ── Disposition du tableau de bord ────────────────────────────────────── */
+
+.dt-dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(20px, 2.8vw, 48px);
+  align-items: start;
+}
+
+.dt-dash__left,
+.dt-dash__right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.5vw, 18px);
+}
+
+/* ── Carte de bienvenue ────────────────────────────────────────────────── */
+
+.dt-hello {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 126px;
+  padding: clamp(18px, 2vw, 26px) clamp(18px, 2vw, 26px) clamp(16px, 1.8vw, 24px);
+  border-radius: 24px;
+  background: var(--dt-soft);
+  overflow: hidden;
+}
+
+.dt-hello__text {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 2px;
+}
+
+.dt-hello h1 {
+  font-size: clamp(1.45rem, 2.4vw, 2.15rem);
+  letter-spacing: -0.035em;
+}
+
+.dt-hello p {
+  margin-top: 6px;
+  font-size: 0.93rem;
+  color: #47474f;
+}
+
+.dt-hello__art {
+  flex: none;
+  width: clamp(128px, 15vw, 200px);
+  height: auto;
+  margin: 0 -10px -18px 0;
+  color: var(--dt-ink);
+}
+
+/* ── Bandeau quota (équivalent de la ligne « cours actif ») ────────────── */
+
+.dt-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dt-strip__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.3vw, 18px);
+  padding: 12px 16px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid var(--dt-line);
+  box-shadow: 0 18px 34px -26px rgba(10, 10, 14, 0.4);
+}
+
+.dt-strip__tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--dt-soft);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.dt-strip__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.dt-strip__text strong {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.dt-strip__text span {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--dt-muted);
+}
+
+.dt-ring {
+  position: relative;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+}
+
+.dt-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.dt-ring circle {
+  fill: none;
+  stroke-width: 4.6;
+}
+
+.dt-ring__track {
+  stroke: #e6e6ea;
+}
+
+.dt-ring__value {
+  stroke: var(--dt-ink);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dt-ring span {
+  position: relative;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dt-strip__arrows {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+
+/* ── Boutons ───────────────────────────────────────────────────────────── */
+
+.dt-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 1.05rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--dt-ink);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dt-pill:hover:not(:disabled) {
+  background: #26262c;
+}
+
+.dt-pill:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.dt-pill:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dt-pill--sm {
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  font-size: 0.79rem;
+}
+
+.dt-pill--lg {
+  min-height: 50px;
+  padding: 0 1.5rem;
+  border-radius: 14px;
+  font-size: 0.94rem;
+}
+
+.dt-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1.5px solid var(--dt-ink);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--dt-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.dt-ghost:hover:not(:disabled) {
+  background: var(--dt-ink);
+  color: #fff;
+}
+
+.dt-ghost:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dt-ghost--danger {
+  border-color: #e5484d;
+  color: #d92d20;
+}
+
+.dt-ghost--danger:hover:not(:disabled) {
+  background: #d92d20;
+  border-color: #d92d20;
+  color: #fff;
+}
+
+.dt-round {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--dt-ink);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dt-ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.dt-round:hover:not(:disabled) {
+  background: var(--dt-ink);
+  color: #fff;
+}
+
+.dt-round:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.dt-round--xs {
+  width: 34px;
+  height: 34px;
+  border-width: 1px;
+}
+
+/* ── Titres de section & filtres ───────────────────────────────────────── */
+
+.dt-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.dt-section-head h2 {
+  font-size: clamp(1.22rem, 1.7vw, 1.5rem);
+  letter-spacing: -0.03em;
+}
+
+.dt-section-page {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--dt-muted);
+}
+
+.dt-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+  margin-top: -4px;
+}
+
+.dt-filters button {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #b4b4bb;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.dt-filters button:hover {
+  color: #6c6c74;
+}
+
+.dt-filters button.is-active {
+  color: var(--dt-ink);
+}
+
+.dt-filters--inline {
+  margin-top: 0;
+  font-size: 0.95rem;
+}
+
+/* ── Lignes de documents ───────────────────────────────────────────────── */
+
+.dt-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dt-doc {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 18px);
+  min-height: 78px;
+  padding: 12px 16px 12px 12px;
+  border-radius: 20px;
+  background: var(--dt-soft);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.dt-doc:hover {
+  background: #fff;
+  box-shadow: 0 24px 38px -28px rgba(10, 10, 16, 0.4), 0 0 0 1px var(--dt-line);
+  transform: translateY(-1px);
+}
+
+.dt-doc__tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 18px -14px rgba(10, 10, 16, 0.4);
+}
+
+.dt-doc:hover .dt-doc__tile {
+  box-shadow: none;
+  background: var(--dt-soft);
+}
+
+.dt-doc__badge {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: #fff;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.dt-doc__main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dt-doc__main strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dt-doc__main span {
+  font-size: 0.79rem;
+  color: var(--dt-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dt-doc__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #4f4f57;
+}
+
+.dt-doc__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* ── État vide ─────────────────────────────────────────────────────────── */
+
+.dt-empty {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--dt-soft);
+}
+
+.dt-empty__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.dt-empty > div:nth-child(2) {
+  flex: 1;
+  min-width: 160px;
+}
+
+.dt-empty strong {
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.dt-empty p {
+  margin-top: 2px;
+  font-size: 0.83rem;
+  color: var(--dt-muted);
+}
+
+/* ── Colonne droite : utilitaires ──────────────────────────────────────── */
+
+.dt-utility {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dt-search {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--dt-soft);
+  color: var(--dt-ink);
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.dt-search:focus-within {
+  background: #ececef;
+  box-shadow: 0 0 0 2px var(--dt-ink) inset;
+}
+
+.dt-search svg {
+  flex: none;
+  color: var(--dt-ink);
+}
+
+.dt-search input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border: 0;
+  background: none;
+  outline: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--dt-ink);
+}
+
+.dt-search input::placeholder {
+  color: #9a9aa2;
+  font-weight: 400;
+}
+
+.dt-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.dt-pop-wrap {
+  position: relative;
+  flex: none;
+}
+
+.dt-iconbtn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dt-ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.dt-iconbtn:hover {
+  background: var(--dt-soft);
+}
+
+.dt-badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--dt-red);
+  color: #fff;
+  font-size: 0.64rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+}
+
+.dt-avatar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dt-ink);
+  cursor: pointer;
+}
+
+.dt-avatar__tile {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--dt-ink);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ── Menus flottants (cloche, avatar) ──────────────────────────────────── */
+
+.dt-pop,
+.dt-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 60;
+  padding: 10px;
+  border: 1px solid var(--dt-line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 34px 64px -30px rgba(10, 10, 18, 0.45);
+}
+
+.dt-pop {
+  width: 286px;
+}
+
+.dt-pop__title {
+  padding: 6px 8px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dt-muted);
+}
+
+.dt-pop__empty {
+  padding: 4px 8px 8px;
+  font-size: 0.85rem;
+  color: var(--dt-muted);
+}
+
+.dt-pop__list {
+  display: grid;
+  gap: 2px;
+}
+
+.dt-pop__list button {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dt-pop__list button:hover {
+  background: var(--dt-soft);
+}
+
+.dt-pop__name {
+  max-width: 100%;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dt-pop__meta {
+  font-size: 0.75rem;
+  color: var(--dt-muted);
+}
+
+.dt-menu {
+  width: 244px;
+  display: grid;
+  gap: 2px;
+}
+
+.dt-menu__mail {
+  padding: 8px 10px 6px;
+  font-size: 0.8rem;
+  color: #5c5c64;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dt-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--dt-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dt-menu > button:hover {
+  background: var(--dt-soft);
+}
+
+.dt-menu > .dt-menu__out {
+  color: #d92d20;
+}
+
+.dt-menu__lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 0.84rem;
+  color: #4f4f57;
+}
+
+.dt-lang {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--dt-soft);
+}
+
+.dt-lang button {
+  padding: 4px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6d6d75;
+  cursor: pointer;
+}
+
+.dt-lang button.is-active {
+  background: var(--dt-ink);
+  color: #fff;
+}
+
+/* ── Cartes de statistiques ────────────────────────────────────────────── */
+
+.dt-stats2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(12px, 1.4vw, 18px);
+}
+
+.dt-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 108px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--dt-soft);
+}
+
+.dt-stat b {
+  font-size: clamp(2.2rem, 4vw, 3.3rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.dt-stat span {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #28282e;
+}
+
+.dt-h2 {
+  margin-top: 8px;
+  font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+  letter-spacing: -0.03em;
+}
+
+/* ── Statistiques : onglets + graphique ────────────────────────────────── */
+
+.dt-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: -4px;
+}
+
+.dt-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--dt-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: #3d3d44;
+  white-space: nowrap;
+}
+
+.dt-chip--dark {
+  background: var(--dt-ink);
+  border-color: var(--dt-ink);
+  color: #fff;
+}
+
+.dt-chart {
+  margin-top: 2px;
+}
+
+.dt-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.dt-chart__svg text {
+  font-family: inherit;
+}
+
+.dt-chart__grid {
+  stroke: #ededf0;
+  stroke-width: 1;
+}
+
+.dt-chart__tick {
+  font-size: 11.5px;
+  font-weight: 500;
+  fill: #6f6f78;
+}
+
+.dt-chart__xl {
+  font-size: 12.5px;
+  font-weight: 600;
+  fill: #4a4a52;
+}
+
+.dt-chart__line {
+  fill: none;
+  stroke: var(--dt-ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.dt-chart__dot {
+  fill: var(--dt-ink);
+}
+
+.dt-chart__pill rect {
+  fill: #fff;
+  stroke: #e8e8ec;
+  stroke-width: 1;
+  filter: drop-shadow(0 6px 10px rgba(10, 10, 16, 0.1));
+}
+
+.dt-chart__pill text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--dt-ink);
+}
+
+.dt-chart__empty {
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--dt-muted);
+}
+
+/* ── Carte promotion ───────────────────────────────────────────────────── */
+
+.dt-promo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding: clamp(18px, 2vw, 26px);
+  border-radius: 24px;
+  background: var(--dt-soft);
+  overflow: hidden;
+}
+
+.dt-promo__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dt-promo h3 {
+  font-size: clamp(1.12rem, 1.6vw, 1.45rem);
+  letter-spacing: -0.025em;
+}
+
+.dt-promo p {
+  margin: 6px 0 14px;
+  max-width: 34ch;
+  font-size: 0.87rem;
+  line-height: 1.45;
+  color: #4a4a52;
+}
+
+.dt-promo__art {
+  flex: none;
+  width: clamp(108px, 13vw, 170px);
+  height: auto;
+  margin: -6px -6px -10px 0;
+  color: var(--dt-ink);
+}
+
+/* ── Panneaux (autres onglets) ─────────────────────────────────────────── */
+
+.dt-panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vw, 24px);
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+.dt-panel--narrow {
+  max-width: 780px;
+}
+
+.dt-panel__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.dt-panel__head h2 {
+  font-size: clamp(1.45rem, 2.3vw, 2.05rem);
+  letter-spacing: -0.035em;
+}
+
+.dt-panel__head p {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  color: var(--dt-muted);
+}
+
+.dt-search--panel {
+  flex: 0 1 320px;
+  min-height: 48px;
+}
+
+.dt-search--panel input {
+  height: 46px;
+}
+
+.dt-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--dt-muted);
+}
+
+.dt-pager > div {
+  display: flex;
+  gap: 10px;
+}
+
+/* ── Nouvelle traduction ───────────────────────────────────────────────── */
+
+.dt-new {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.dt-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 232px;
+  padding: 28px 20px;
+  border: 1.5px dashed #cdcdd4;
+  border-radius: 24px;
+  background: var(--dt-soft);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dt-drop:hover,
+.dt-drop.is-drag {
+  border-color: var(--dt-ink);
+  background: #eaeaeF;
+}
+
+.dt-drop strong {
+  max-width: 100%;
+  font-size: 1rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dt-drop > span:not(.dt-drop__icon) {
+  font-size: 0.87rem;
+  color: #4c4c54;
+}
+
+.dt-drop em {
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--dt-muted);
+}
+
+.dt-drop__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 12px 22px -16px rgba(10, 10, 16, 0.4);
+}
+
+.dt-drop__icon--file {
+  background: var(--dt-ink);
+  color: #fff;
+}
+
+.dt-drop .dt-round--xs {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.dt-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dt-langs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+
+.dt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #4a4a52;
+}
+
+.dt-field select,
+.dt-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--dt-line);
+  border-radius: 14px;
+  background-color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--dt-ink);
+  appearance: none;
+}
+
+.dt-field select {
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230b0b0c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+
+.dt-field input:disabled {
+  background: var(--dt-soft);
+  color: #55555c;
+}
+
+.dt-round--swap {
+  margin-bottom: 2px;
+}
+
+.dt-hint {
+  font-size: 0.82rem;
+  color: var(--dt-muted);
+}
+
+.dt-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 46px 24px;
+  border-radius: 24px;
+  background: var(--dt-soft);
+  text-align: center;
+}
+
+.dt-state__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.dt-state__icon--ok {
+  background: var(--dt-ink);
+  color: #fff;
+}
+
+.dt-state__icon--warn {
+  color: var(--dt-red);
+}
+
+.dt-state h3 {
+  font-size: 1.22rem;
+  letter-spacing: -0.025em;
+}
+
+.dt-state p {
+  max-width: 40ch;
+  font-size: 0.88rem;
+  color: var(--dt-muted);
+}
+
+/* ── Facturation ───────────────────────────────────────────────────────── */
+
+.dt-billing {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 14px;
+}
+
+.dt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--dt-soft);
+}
+
+.dt-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.dt-card h3 {
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.dt-card__muted {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--dt-muted);
+}
+
+.dt-card--danger {
+  background: #fff;
+  border: 1px solid #f3cfcf;
+}
+
+.dt-card--danger h3 {
+  color: #c22a1f;
+}
+
+.dt-usage {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.dt-usage__text {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+
+.dt-usage__text strong {
+  font-weight: 700;
+}
+
+.dt-usage__bar {
+  height: 8px;
+  border-radius: 99px;
+  background: #e0e0e5;
+  overflow: hidden;
+}
+
+.dt-usage__bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--dt-ink);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dt-card__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.dt-card__facts div {
+  display: grid;
+  gap: 2px;
+}
+
+.dt-card__facts span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dt-muted);
+}
+
+.dt-card__facts strong {
+  font-size: 0.95rem;
+}
+
+.dt-section-head--plans {
+  margin-top: 10px;
+}
+
+.dt-plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  max-width: 1080px;
+}
+
+.dt-plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--dt-soft);
+}
+
+.dt-plan__tag {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--dt-ink);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dt-plan__top h3 {
+  font-size: 1.02rem;
+}
+
+.dt-plan__top p {
+  margin-top: 2px;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.dt-plan__top p span {
+  margin-left: 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  opacity: 0.55;
+}
+
+.dt-plan ul {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  font-size: 0.85rem;
+}
+
+.dt-plan li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.dt-plan li svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.dt-plan--pro {
+  background: var(--dt-ink);
+  color: #fff;
+}
+
+.dt-plan--pro .dt-pill {
+  background: #fff;
+  color: var(--dt-ink);
+}
+
+.dt-plan--pro .dt-pill:hover:not(:disabled) {
+  background: #e7e7ea;
+}
+
+.dt-plan--pro .dt-ghost {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.dt-plan--pro .dt-ghost:hover:not(:disabled) {
+  background: #fff;
+  color: var(--dt-ink);
+}
+
+.dt-plan .dt-pill,
+.dt-plan .dt-ghost {
+  width: 100%;
+}
+
+.dt-plan__current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 12px;
+  background: rgba(11, 11, 12, 0.08);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dt-plan--pro .dt-plan__current {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.dt-plan__current--dark {
+  background: #fff;
+  color: var(--dt-ink);
+}
+
+/* ── Paramètres ────────────────────────────────────────────────────────── */
+
+.dt-settings {
+  display: grid;
+  gap: 14px;
+  max-width: 720px;
+}
+
+.dt-settings .dt-field {
+  width: 100%;
+}
+
+/* ── Modale document ───────────────────────────────────────────────────── */
+
+.dt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 10, 16, 0.45);
+}
+
+.dt-modal__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(420px, 100%);
+  padding: 26px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 44px 90px -34px rgba(0, 0, 0, 0.55);
+}
+
+.dt-modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.dt-modal__card h3 {
+  max-width: calc(100% - 40px);
+  font-size: 1.08rem;
+  word-break: break-word;
+}
+
+.dt-modal__card dl {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  margin: 0;
+}
+
+.dt-modal__card dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--dt-line);
+  font-size: 0.86rem;
+}
+
+.dt-modal__card dt {
+  color: var(--dt-muted);
+}
+
+.dt-modal__card dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* ── Tablette / mobile ─────────────────────────────────────────────────── */
+
+@media (max-width: 1060px) {
+  .dt-dash {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .dt-dash__left,
+  .dt-dash__right {
+    display: contents;
+  }
+
+  .dt-utility {
+    order: 1;
+  }
+  .dt-hello {
+    order: 2;
+  }
+  .dt-strip {
+    order: 3;
+  }
+  .dt-stats2 {
+    order: 4;
+  }
+  .dt-dash .dt-section-head {
+    order: 5;
+  }
+  .dt-dash .dt-filters:not(.dt-filters--inline) {
+    order: 6;
+    margin-top: -8px;
+  }
+  .dt-dash .dt-docs,
+  .dt-dash .dt-empty {
+    order: 7;
+  }
+  .dt-dash .dt-h2 {
+    order: 8;
+    margin-top: 12px;
+  }
+  .dt-dash .dt-chart-head {
+    order: 9;
+  }
+  .dt-dash .dt-chart {
+    order: 10;
+  }
+  .dt-dash .dt-promo {
+    order: 11;
+    margin-top: 2px;
+  }
+
+  .dt-billing {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .dt-shell {
+    display: block;
+    padding: 10px 10px calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .dt-rail {
+    position: fixed;
+    top: auto;
+    left: 50%;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    flex-direction: row;
+    width: auto;
+    height: 62px;
+    min-height: 0;
+    max-height: none;
+    padding: 0 8px;
+    border-radius: 999px;
+    box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.55);
+  }
+
+  .dt-rail__logo {
+    display: none;
+  }
+
+  .dt-rail__nav {
+    flex-direction: row;
+    gap: 0;
+    margin: 0;
+  }
+
+  .dt-rail__btn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .dt-rail__out {
+    margin: 0 0 0 4px;
+    padding-left: 4px;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0 999px 999px 0;
+  }
+
+  .dt-board {
+    min-height: calc(100vh - 100px);
+    padding: 16px 14px 20px;
+    border-radius: 26px;
+  }
+
+  .dt-plans {
+    grid-template-columns: 1fr;
+  }
+
+  .dt-panel {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .dt-doc {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 10px 12px 10px 10px;
+    min-height: 70px;
+  }
+
+  .dt-doc__meta {
+    display: none;
+  }
+
+  .dt-doc__tile {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+
+  .dt-strip__body {
+    position: relative;
+    flex-wrap: wrap;
+    row-gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .dt-strip {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .dt-strip__body {
+    flex: 1 1 100%;
+  }
+
+  .dt-strip__arrows {
+    margin-left: auto;
+  }
+
+  .dt-ring {
+    width: 54px;
+    height: 54px;
+  }
+
+  .dt-strip__body .dt-pill {
+    width: 100%;
+    order: 5;
+  }
+
+  .dt-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .dt-hello__art {
+    width: 100px;
+  }
+
+  .dt-hello__art {
+    width: 112px;
+    margin: 0 -12px -14px -6px;
+  }
+
+  .dt-stat {
+    min-height: 96px;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .dt-stat b {
+    font-size: 2.1rem;
+  }
+
+  .dt-stat span {
+    font-size: 0.8rem;
+  }
+
+  .dt-promo {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .dt-promo__art {
+    align-self: flex-end;
+    width: 118px;
+    margin: -10px -8px 0 0;
+  }
+
+  .dt-langs {
+    grid-template-columns: 1fr;
+  }
+
+  .dt-round--swap {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  .dt-pop {
+    width: min(286px, calc(100vw - 44px));
+  }
+}
+
+/* iOS Safari zoome dès qu'un champ focalisé fait moins de 16 px :
+   on force 16 px sur les écrans tactiles / petits écrans. */
+@media (pointer: coarse), (max-width: 767px) {
+  .dt-shell input,
+  .dt-shell select {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dt-shell *,
+  .dt-shell *::before,
+  .dt-shell *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+  }
+}

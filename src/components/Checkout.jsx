@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { X, Lock, AlertCircle, Loader2, Check } from "lucide-react";
 import "../doctrans.css";
+import { checkoutUrl, readJson } from "../lib/api";
 
-export default function Checkout({ plan, price, email, onEmailCaptured, onClose }) {
+export default function Checkout({ plan, email, onEmailCaptured, onClose }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [inputEmail, setInputEmail] = useState(email || "");
@@ -28,9 +29,7 @@ export default function Checkout({ plan, price, email, onEmailCaptured, onClose 
     onEmailCaptured(inputEmail);
 
     try {
-      const backendUrl = import.meta.env.VITE_BACKEND_URL.replace(/\/+$/, "");
-      
-      const res = await fetch(`${backendUrl}/api/saspay/create-checkout`, {
+      const res = await fetch(checkoutUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
@@ -42,14 +41,14 @@ export default function Checkout({ plan, price, email, onEmailCaptured, onClose 
 
       if (!res.ok) throw new Error("Erreur serveur");
       
-      const data = await res.json();
+      const data = await readJson(res);
       
       if (data.payment_url) {
         window.location.href = data.payment_url; 
       } else {
         throw new Error("Aucun lien de paiement reçu.");
       }
-    } catch (err) {
+    } catch {
       setError("Impossible de créer la session de paiement. Veuillez réessayer.");
     } finally {
       setLoading(false);

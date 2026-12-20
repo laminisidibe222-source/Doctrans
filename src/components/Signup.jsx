@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Mail, Lock, User, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
+import { authApi, readJson, warmRender } from "../lib/api";
 
 export default function Signup({ onSignupSuccess, goLogin, goBack }) {
   const [name, setName] = useState("");
@@ -9,20 +10,19 @@ export default function Signup({ onSignupSuccess, goLogin, goBack }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    warmRender();
+    import("./AppView");
+  }, []);
+
   const handleSignup = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
 
     try {
-      const backendUrl = import.meta.env.VITE_BACKEND_URL.replace(/\/+$/, "");
-      
-      const response = await fetch(`${backendUrl}/api/auth/signup`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
+      const response = await authApi.signup(email, password);
+      const data = await readJson(response);
 
       if (!response.ok) {
         throw new Error(data.error || "Signup failed");

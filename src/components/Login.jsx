@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Mail, Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
+import { authApi, readJson, warmRender } from "../lib/api";
 
 export default function Login({ onLoginSuccess, goSignup, goBack }) {
   const [email, setEmail] = useState("");
@@ -8,20 +9,21 @@ export default function Login({ onLoginSuccess, goSignup, goBack }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // Dès l'écran de connexion : on réveille Render (translate/paiement) et on
+  // précharge le code du tableau de bord pour que l'entrée soit instantanée.
+  useEffect(() => {
+    warmRender();
+    import("./AppView");
+  }, []);
+
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
 
     try {
-      const backendUrl = import.meta.env.VITE_BACKEND_URL.replace(/\/+$/, "");
-      
-      const response = await fetch(`${backendUrl}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
+      const response = await authApi.login(email, password);
+      const data = await readJson(response);
 
       if (!response.ok) {
         throw new Error(data.error || "Invalid credentials");

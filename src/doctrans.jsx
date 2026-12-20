@@ -1,113 +1,146 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import Landing from "./components/Landing";
-import AppView from "./components/AppView";
-import Checkout from "./components/Checkout";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
+import { warmRender } from "./lib/api";
 import "./doctrans.css";
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://doctrans-6o6h.onrender.com";
+// Le tableau de bord et le paiement sont chargés à la demande : l'accueil et
+// l'écran de connexion s'affichent sans attendre leur code.
+const AppView = lazy(() => import("./components/AppView"));
+const Checkout = lazy(() => import("./components/Checkout"));
+
+const readStored = (key) => {
+  try {
+    return localStorage.getItem(key) || "";
+  } catch {
+    return "";
+  }
+};
+
+/** Session relue de façon synchrone : plus d'écran « Loading... » au démarrage. */
+function initialScreen() {
+  return readStored("doctrans_token") && readStored("doctrans_email") ? "app" : "landing";
+}
 
 export default function DocTrans() {
-  const [screen, setScreen] = useState("landing");
-  const [checkingAuth, setCheckingAuth] = useState(true); 
+  const [screen, setScreen] = useState(initialScreen);
   const [checkout, setCheckout] = useState(null);
   const [plan, setPlan] = useState(null);
   const [locale, setLocale] = useState(() => {
-    const saved = localStorage.getItem("doctrans_locale");
+    const saved = readStored("doctrans_locale");
     if (saved) return saved;
     return navigator.language.startsWith("fr") ? "fr" : "en";
   });
-  
-  const [email, setEmailState] = useState(() => {
-    return localStorage.getItem("doctrans_email") || "";
-  });
+
+  const [email, setEmailState] = useState(() => readStored("doctrans_email"));
 
   const setEmail = (value) => {
     setEmailState(value);
-    localStorage.setItem("doctrans_email", value);
+    try {
+      localStorage.setItem("doctrans_email", value);
+    } catch {
+      /* stockage bloqué */
+    }
   };
 
-  // Secure Auth Check
   useEffect(() => {
-    const savedToken = localStorage.getItem("doctrans_token");
-    const savedEmail = localStorage.getItem("doctrans_email");
-    
-    // In a production app, you would also verify this token with the backend here
-    if (savedToken && savedEmail) {
-      setScreen("app");
+    try {
+      localStorage.setItem("doctrans_locale", locale);
+    } catch {
+      /* stockage bloqué */
     }
-    setCheckingAuth(false);
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem("doctrans_locale", locale);
   }, [locale]);
 
+  // Réveille le backend Render pendant que l'utilisateur lit la page.
+  useEffect(() => {
+    warmRender();
+  }, []);
+
+  // Le tableau de bord prend toute la largeur (la landing et l'auth gardent
+  // leur cadre centré de 1126 px).
+  useEffect(() => {
+    document.body.classList.toggle("app-mode", screen === "app");
+    return () => document.body.classList.remove("app-mode");
+  }, [screen]);
+
   const openCheckout = (planName, price) => setCheckout({ plan: planName, price });
-  
-  const handleLogout = () => { 
-    localStorage.removeItem("doctrans_token");
-    localStorage.removeItem("doctrans_email");
-    // forget the last tab so the next login starts on the dashboard
-    localStorage.removeItem("doctrans_tab");
+
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem("doctrans_token");
+      localStorage.removeItem("doctrans_email");
+      localStorage.removeItem("doctrans_tab");
+    } catch {
+      /* stockage bloqué */
+    }
     if (window.history?.replaceState) window.history.replaceState(null, "", "#");
     setEmailState("");
-    setScreen("landing"); 
-    setPlan(null); 
+    setScreen("landing");
+    setPlan(null);
   };
-
-  if (checkingAuth) {
-    return <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Loading...</div>;
-  }
 
   return (
     <div>
       {screen === "landing" && (
-        <Landing 
-          goApp={() => setScreen("app")} 
+        <Landing
+          goApp={() => setScreen("app")}
           goPricingCheckout={openCheckout}
-          goLogin={() => setScreen("login")} 
+          goLogin={() => setScreen("login")}
           goSignup={() => setScreen("signup")}
-          locale={locale} setLocale={setLocale} 
+          locale={locale}
+          setLocale={setLocale}
         />
       )}
       {screen === "login" && (
-        <Login 
+        <Login
           onLoginSuccess={(userEmail) => {
             setEmail(userEmail);
             setScreen("app");
-          }} 
-          goSignup={() => setScreen("signup")} 
+            warmRender(true);
+          }}
+          goSignup={() => setScreen("signup")}
           goBack={() => setScreen("landing")}
-          locale={locale} setLocale={setLocale} 
+          locale={locale}
+          setLocale={setLocale}
         />
       )}
       {screen === "signup" && (
-        <Signup 
+        <Signup
           onSignupSuccess={(userEmail) => {
             setEmail(userEmail);
             setScreen("app");
-          }} 
-          goLogin={() => setScreen("login")} 
+            warmRender(true);
+          }}
+          goLogin={() => setScreen("login")}
           goBack={() => setScreen("landing")}
-          locale={locale} setLocale={setLocale} 
+          locale={locale}
+          setLocale={setLocale}
         />
       )}
-      {screen === "app" && (
-        <AppView
-          onOpenCheckout={openCheckout}
-          plan={plan} locale={locale} setLocale={setLocale}
-          onLogout={handleLogout} email={email} setEmail={setEmail}
-        />
-      )}
-      {checkout && (
-        <Checkout
-          plan={checkout.plan} price={checkout.price} email={email}
-          onEmailCaptured={setEmail} onClose={() => setCheckout(null)}
-          locale={locale} setLocale={setLocale}
-        />
-      )}
+      <Suspense fallback={<div className="dt-boot">…</div>}>
+        {screen === "app" && (
+          <AppView
+            onOpenCheckout={openCheckout}
+            plan={plan}
+            locale={locale}
+            setLocale={setLocale}
+            onLogout={handleLogout}
+            email={email}
+          />
+        )}
+        {checkout && (
+          <Checkout
+            plan={checkout.plan}
+            price={checkout.price}
+            email={email}
+            onEmailCaptured={setEmail}
+            onClose={() => setCheckout(null)}
+            locale={locale}
+            setLocale={setLocale}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }
