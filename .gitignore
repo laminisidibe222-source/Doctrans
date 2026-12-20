@@ -34,3 +34,6 @@ src/server/.env
 
 # Dossier de travail QA local
 _qa/
+
+# Scripts jetables
+_*.mjs
